@@ -36,12 +36,13 @@ def perform(arm, point, offset, grip, config):
     target = point.copy() + offset
     code, pose = arm.get_position(is_radian=True)
     check(code, '读取位置')
-    horizontal = [target[0], target[1], pose[2]]
     above = [target[0], target[1], pose[2] + config['approach_offset_mm']]
-    print('法兰目标位置 mm:', target, '水平到达位置 mm:', horizontal, '偏移后位置 mm:', above)
-    move(arm, horizontal, config)
-    if config['approach_offset_mm'] != 0:
-        move(arm, above, config)
+    for name, position in (('工具目标位置', target), ('预抓取/预放置位置', above)):
+        z = float(position[2])
+        if not math.isfinite(z) or z < 9:
+            raise ValueError(f'{name}的 Z 坐标为 {z} mm，必须不小于 9 mm')
+    print('工具目标位置 mm:', target, '预抓取/预放置位置 mm:', above)
+    move(arm, above, config)
     move(arm, target, config)
     check(arm.set_gripper_position(grip, wait=True, speed=5000), '夹爪')
     move(arm, above, config)
