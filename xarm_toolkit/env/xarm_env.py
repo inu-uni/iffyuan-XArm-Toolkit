@@ -12,7 +12,6 @@ import time
 from typing import Any, Literal
 
 import numpy as np
-from pytransform3d import rotations as pr
 from xarm.wrapper import XArmAPI
 
 from xarm_toolkit.utils.logger import get_logger
@@ -345,28 +344,26 @@ class XArmEnv:
         self._clear_error_states(6)  # mode 6 for joint-level reset
         time.sleep(0.1)
 
-        self.goal_pos = self.reset_pose.copy()
-
-        # Move to reset joint angles
+        # Move to reset joint angles and compare the six actual joint angles.
         while True:
             self.arm.set_servo_angle(
                 angle=self.reset_joint_angles, speed=0.5, is_radian=True
             )
-            code, curr_pos = self.arm.get_position(is_radian=True)
+            code, current_angles = self.arm.get_servo_angle(is_radian=True)
             time.sleep(0.02)
 
-            pos_dist = math.dist(self.goal_pos[:3], curr_pos[:3])
-            rot_dist = pr.quaternion_dist(
-                pr.quaternion_from_extrinsic_euler_xyz(self.goal_pos[3:6]),
-                pr.quaternion_from_extrinsic_euler_xyz(curr_pos[3:6]),
-            )
+            joint_errors = np.abs(np.asarray(current_angles[:6]) - self.reset_joint_angles[:6])
             logger.debug(
-                "Resetting — pos_dist=%.1f rot_dist=%.4f curr_pos=%s",
-                pos_dist, rot_dist, curr_pos,
+                "Resetting — joint_errors=%s current_angles=%s",
+                joint_errors, current_angles,
             )
 
-            if pos_dist < 20 and rot_dist < 0.02:
+            if np.all(joint_errors < 0.02):
                 break
+
+        # Start subsequent Cartesian commands from the current TCP pose.
+        code, current_pose = self.arm.get_position(is_radian=True)
+        self.goal_pos = np.array(current_pose)
 
         # Restore
         self._clear_error_states()
