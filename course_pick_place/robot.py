@@ -39,8 +39,6 @@ def perform(arm, point, offset, grip, config):
     horizontal = [target[0], target[1], pose[2]]
     above = [target[0], target[1], pose[2] + config['approach_offset_mm']]
     print('法兰目标位置 mm:', target, '水平到达位置 mm:', horizontal, '偏移后位置 mm:', above)
-    if input('输入 y 执行，其他任意输入退出：').strip().lower() != 'y':
-        raise KeyboardInterrupt
     move(arm, horizontal, config)
     if config['approach_offset_mm'] != 0:
         move(arm, above, config)

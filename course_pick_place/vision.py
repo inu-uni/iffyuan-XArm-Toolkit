@@ -43,7 +43,7 @@ def locate(image, instruction, config):
     return round(x * (width - 1) / 1000), round(y * (height - 1) / 1000)
 
 
-def select_point(camera, instruction, config):
+def select_point(camera, instruction, config, stage):
     while True:
         # 持续取帧，清除运动期间相机缓存的画面。
         deadline = time.monotonic() + 1.0
@@ -58,8 +58,16 @@ def select_point(camera, instruction, config):
             continue
         marked = cv2.cvtColor(image, cv2.COLOR_RGB2BGR)
         cv2.circle(marked, (u, v), 6, (0, 0, 255), -1)
-        cv2.imshow('Confirm point: y=yes, r=retry, q=quit', marked)
-        key = cv2.waitKey(0) & 0xff
+        panel = np.zeros((72, marked.shape[1], 3), dtype=np.uint8)
+        cv2.putText(panel, f'Red dot: {stage} point', (10, 26),
+                    cv2.FONT_HERSHEY_SIMPLEX, 0.6, (255, 255, 255), 1, cv2.LINE_AA)
+        cv2.putText(panel, 'Y: execute   R: retry   Q: quit', (10, 55),
+                    cv2.FONT_HERSHEY_SIMPLEX, 0.6, (255, 255, 255), 1, cv2.LINE_AA)
+        cv2.imshow('Confirm target', np.vstack((marked, panel)))
+        while True:
+            key = cv2.waitKey(0) & 0xff
+            if key in (ord('y'), ord('r'), ord('q')):
+                break
         cv2.destroyAllWindows()
         if key == ord('q'):
             raise KeyboardInterrupt

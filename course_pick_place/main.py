@@ -38,9 +38,9 @@ def main():
         check(arm.set_gripper_enable(True), '启用夹爪')
         check(arm.set_gripper_position(840, wait=True, speed=5000), '打开夹爪')
         reset(arm, config)
-        pick = select_point(camera, config['pick_prompt'], config)
+        pick = select_point(camera, config['pick_prompt'], config, 'PICK')
         perform(arm, pick, config['pick_offset_mm'], 0, config)
-        place = select_point(camera, config['place_prompt'], config)
+        place = select_point(camera, config['place_prompt'], config, 'PLACE')
         perform(arm, place, config['place_offset_mm'], 840, config)
     finally:
         cv2.destroyAllWindows()
