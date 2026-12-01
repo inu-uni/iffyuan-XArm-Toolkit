@@ -261,20 +261,21 @@ def _replay(env: XArmEnv, data: zarr.Group, episode: Episode,
         data["gripper_action"][episode.start:episode.end], dtype=np.float64
     ).reshape(-1)
 
-    start_pose = env.reset_pose + start_bias
-    print(f"Episode {episode.label} 起始位姿: {np.round(start_pose, 3).tolist()}")
+    print(f"Episode {episode.label} 开局偏置: {np.round(start_bias, 3).tolist()}")
     if gripper_mode == "binary":
         print(f"[INFO] Episode {episode.label} 夹爪模式: binary；按 0.5 阈值回放为闭合/张开。")
     else:
         print(f"[INFO] Episode {episode.label} 夹爪模式: continuous；按记录的归一化值连续回放。")
     print(f"夹爪原始范围（闭合、张开）: {list(env.gripper_range)}。")
-    print("将先复位到 home，再移动至该起始位姿。按 q 中断当前回放。")
+    print("将先复位到 home，再按上述偏置移动。按 q 中断当前回放。")
     confirm = input("确认机械臂周围安全并开始？[y/N]: ").strip().lower()
     if confirm != "y":
         print("已取消。")
         return False
 
     env.reset(close_gripper=True)
+    start_pose = env.goal_pos + start_bias
+    print(f"Episode {episode.label} 起始位姿: {np.round(start_pose, 3).tolist()}")
     env.step(start_bias, gripper_action=0, speed=speed)
 
     period = 1.0 / hz
