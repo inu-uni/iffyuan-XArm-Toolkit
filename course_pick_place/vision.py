@@ -35,8 +35,13 @@ def locate(image, instruction, config):
     print('正在请求视觉模型，请稍候……')
     with urlopen(request, timeout=120) as response:
         result = json.load(response)['choices'][0]['message']['content']
+    raw_result = result
     result = result.strip().removeprefix('```json').removeprefix('```').removesuffix('```').strip()
-    point = json.loads(result)
+    try:
+        point = json.loads(result)
+    except json.JSONDecodeError as exc:
+        print('模型原始回复（解析失败）：', repr(raw_result))
+        raise ValueError('模型回复不是有效 JSON，请检查上方原始回复') from exc
     x, y = float(point['x']), float(point['y'])
     if not (0 <= x <= 1000 and 0 <= y <= 1000):
         raise ValueError(f'模型返回的归一化坐标超出范围: {point}')
