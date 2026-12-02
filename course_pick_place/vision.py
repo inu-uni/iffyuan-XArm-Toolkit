@@ -9,20 +9,13 @@ from urllib.request import Request, urlopen
 import cv2
 import numpy as np
 
-SYSTEM_PROMPT = (
-    '根据用户描述在图像中定位一个点。只返回 JSON 对象，例如 {"x": 500, "y": 500}。'
-    'x 和 y 都使用 0 到 1000 的归一化坐标，图像左上角为 (0, 0)，'
-    '右下角为 (1000, 1000)。'
-)
-
-
 def locate(image, instruction, config):
     _, encoded = cv2.imencode('.png', cv2.cvtColor(image, cv2.COLOR_RGB2BGR))
     data_url = 'data:image/png;base64,' + base64.b64encode(encoded).decode('ascii')
     height, width = image.shape[:2]
     payload = {
         'model': config['model'],
-        'messages': [{'role': 'system', 'content': SYSTEM_PROMPT},
+        'messages': [{'role': 'system', 'content': config['system_prompt']},
                      {'role': 'user', 'content': [
             {'type': 'text', 'text': instruction},
             {'type': 'image_url', 'image_url': {'url': data_url}},
@@ -36,7 +29,7 @@ def locate(image, instruction, config):
     with urlopen(request, timeout=120) as response:
         result = json.load(response)['choices'][0]['message']['content']
     raw_result = result
-    result = result.strip().removeprefix('```json').removeprefix('```').removesuffix('```').strip()
+    result = result.strip()
     try:
         point = json.loads(result)
     except json.JSONDecodeError as exc:

@@ -2,11 +2,12 @@
   "api_base_url": "https://dashscope.aliyuncs.com/compatible-mode/v1",
   "api_key": "",
   "model": "qwen3-vl-plus",
+  "system_prompt": "根据用户描述，在图像中选择一个目标点。图像左上角为原点：x 是水平坐标，向右递增；y 是垂直坐标，向下递增。将 x 和 y 分别归一化到 0 到 1000：左边界 x=0，右边界 x=1000，上边界 y=0，下边界 y=1000。只返回一个严格合法的 JSON 对象，必须包含两个键 \"x\" 和 \"y\"，键名使用双引号，两个值均为 0 到 1000 之间的数字。例如：{\"x\": 496, \"y\": 850}。不要输出其他文字、Markdown 或代码围栏。",
   "pick_prompt": "填写要抓取的物体",
   "place_prompt": "填写要放置的位置",
-  "cartesian_speed": 40,
+  "cartesian_speed": 20,
   "joint_speed": 0.5,
-  "pick_offset_mm": [0, 0, null],
-  "place_offset_mm": [0, 0, null],
-  "approach_offset_mm": null
+  "pick_offset_mm": [0, 0, 10],
+  "place_offset_mm": [0, 0, 50],
+  "approach_offset_mm": 0
 }

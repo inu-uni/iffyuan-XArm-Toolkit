@@ -24,6 +24,7 @@ cp course_pick_place/config.example.json course_pick_place/config.json
   "api_base_url": "https://dashscope.aliyuncs.com/compatible-mode/v1",
   "api_key": "填写你的密钥",
   "model": "qwen3-vl-plus",
+  "system_prompt": "填写视觉打点系统提示词",
   "pick_prompt": "填写要抓取的物体",
   "place_prompt": "填写要放置的位置",
   "cartesian_speed": 40,
@@ -50,6 +51,7 @@ python course_pick_place/main.py --config course_pick_place/config.json
 | `api_base_url` | 视觉模型 API 的根地址。程序自动在末尾追加 `/chat/completions`。 | 默认为阿里云百炼北京地域兼容接口；地域或服务商不同时填写相应根地址。 |
 | `api_key` | 模型服务密钥。 | 填写字符串；留空时读取环境变量 `OPENAI_API_KEY`。两者均有值时使用配置文件中的密钥。 |
 | `model` | 请求中使用的视觉模型名称。 | 默认 `qwen3-vl-plus`；模型需支持图片输入，并能根据要求输出坐标。 |
+| `system_prompt` | 发送给视觉模型的系统提示词。 | 用于规定图像坐标方向、0–1000 坐标范围和严格 JSON 返回格式。可按模型特点调整，但必须保留坐标和返回格式要求。 |
 | `pick_prompt` | 描述要抓取的物体或抓取位置。 | 填写目标描述，例如“红色方块的中心”。 |
 | `place_prompt` | 描述物体要放置的位置。 | 填写目标描述，例如“盘子中间”。 |
 | `cartesian_speed` | 工具笛卡尔移动速度，用于移动到预位置及目标位置。 | mm/s，必须为有限数值且不高于 `40`。实际速度按现场需要确定。 |
