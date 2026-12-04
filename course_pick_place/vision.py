@@ -61,7 +61,10 @@ def select_point(camera, instruction, config, stage):
                     cv2.FONT_HERSHEY_SIMPLEX, 0.6, (255, 255, 255), 1, cv2.LINE_AA)
         cv2.putText(panel, 'Y: execute   R: retry   Q: quit', (10, 55),
                     cv2.FONT_HERSHEY_SIMPLEX, 0.6, (255, 255, 255), 1, cv2.LINE_AA)
-        cv2.imshow('Confirm target', np.vstack((marked, panel)))
+        display = np.vstack((marked, panel))
+        cv2.namedWindow('Confirm target', cv2.WINDOW_NORMAL)
+        cv2.resizeWindow('Confirm target', 1280, 960)
+        cv2.imshow('Confirm target', display)
         while True:
             key = cv2.waitKey(0) & 0xff
             if key in (ord('y'), ord('r'), ord('q')):
@@ -81,3 +84,4 @@ def select_point(camera, instruction, config, stage):
                                  (v - k[1, 2]) * z / k[1, 1], z, 1])
         arm_point = np.linalg.inv(np.array(config['arm_to_world'])) @ np.array(config['camera_to_world']) @ camera_point
         return arm_point[:3] * 1000
+
